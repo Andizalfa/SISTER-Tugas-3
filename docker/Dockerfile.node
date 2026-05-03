@@ -1,0 +1,22 @@
+# Gunakan image Python yang ringan
+FROM python:3.9-slim
+
+# Set working directory
+WORKDIR /app
+
+# Salin file requirements (buat file requirements.txt di root folder yang isinya: aiohttp)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Salin seluruh kode sumber ke dalam container
+COPY . .
+
+# Environment variable default (bisa dioverride oleh docker-compose)
+ENV PYTHONPATH=/app
+ENV HOST=0.0.0.0
+ENV PORT=5000
+
+ENV PYTHONUNBUFFERED=1
+
+# Jalankan node (asumsi entrypoint ada di file utama, misalnya main.py)
+CMD ["python", "-u", "main.py"]

@@ -1,0 +1,46 @@
+# File: docker/docker-compose.yml
+version: '3.8'
+
+# D3: Template common untuk semua node agar scaling sangat mudah
+x-node-common: &node-common
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile.node
+  env_file:
+    - ../.env  # D4: Membaca konfigurasi dari file .env
+  networks:
+    - sync_network
+  restart: unless-stopped
+
+services:
+  node1:
+    <<: *node-common
+    container_name: node1
+    ports:
+      - "5001:5000"
+    environment:
+      - NODE_ID=node1 # Inject identitas spesifik node
+
+  node2:
+    <<: *node-common
+    container_name: node2
+    ports:
+      - "5002:5000"
+    environment:
+      - NODE_ID=node2
+
+  # D3: SUPPORT UNTUK SCALING DINAMIS
+  # Jika ingin menambah node3, cukup uncomment blok di bawah ini.
+  # Aplikasi Python akan otomatis mengenalinya karena sudah didefinisikan di .env
+  
+  node3:
+    <<: *node-common
+    container_name: node3
+    ports:
+      - "5003:5000"
+    environment:
+      - NODE_ID=node3
+
+networks:
+  sync_network:
+    driver: bridge

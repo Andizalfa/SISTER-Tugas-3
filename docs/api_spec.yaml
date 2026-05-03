@@ -1,0 +1,206 @@
+openapi: 3.0.3
+info:
+  title: Distributed Sync System API
+  description: API documentation for the Custom Distributed Sync System (Queue, Cache, Lock, Raft).
+  version: 1.0.0
+servers:
+  - url: 'http://localhost:5001'
+    description: Default Node 1 Server
+  - url: 'http://localhost:5002'
+    description: Default Node 2 Server
+
+paths:
+  /health:
+    get:
+      summary: Node Health Check
+      description: Returns the health status of the current node.
+      responses:
+        '200':
+          description: OK
+          
+  /metrics:
+    get:
+      summary: System Metrics
+      description: Retrieves the performance and status metrics of the node.
+      responses:
+        '200':
+          description: OK
+
+  # --- QUEUE ENDPOINTS ---
+  /queue/enqueue:
+    post:
+      summary: Enqueue a message
+      description: Adds a new message into the distributed queue. Forwarded to Leader automatically.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                queue_name:
+                  type: string
+                  example: "orders"
+                message:
+                  type: string
+                  example: "Process checkout 123"
+      responses:
+        '200':
+          description: Successfully enqueued message.
+
+  /queue/dequeue:
+    get:
+      summary: Dequeue a message
+      description: Retrieves a message from the queue and marks it as un-acked.
+      parameters:
+        - name: queue_name
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully dequeued message.
+          
+  /queue/ack:
+    post:
+      summary: Acknowledge a message
+      description: Confirms that a dequeued message has been processed successfully.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                queue_name:
+                  type: string
+                msg_id:
+                  type: string
+      responses:
+        '200':
+          description: OK
+
+  /queue/status:
+    get:
+      summary: Queue Status
+      description: Returns the current state and lengths of all queues.
+      responses:
+        '200':
+          description: OK
+
+  # --- CACHE ENDPOINTS ---
+  /cache/get:
+    get:
+      summary: Get a cache entry
+      parameters:
+        - name: key
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Returns the cache value.
+          
+  /cache/put:
+    post:
+      summary: Put data into cache
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key:
+                  type: string
+                value:
+                  type: string
+      responses:
+        '200':
+          description: Cache updated (Triggers Invalidations via MESI).
+
+  /cache/load:
+    post:
+      summary: Load data from Database to Cache
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                key:
+                  type: string
+                value:
+                  type: string
+      responses:
+        '200':
+          description: Load operation triggered logic.
+
+  /cache/metrics:
+    get:
+      summary: Cache Metrics
+      description: Get hit, miss, eviction, and invalidation statistics.
+      responses:
+        '200':
+          description: OK
+
+  # --- LOCK ENDPOINTS ---
+  /lock/acquire:
+    post:
+      summary: Acquire a Lock
+      description: Request mutually exclusive or shared access to a resource.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resource:
+                  type: string
+                node_id:
+                  type: string
+                type:
+                  type: string
+                  enum: [exclusive, shared]
+      responses:
+        '200':
+          description: Lock granted or queued.
+
+  /lock/release:
+    post:
+      summary: Release a Lock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resource:
+                  type: string
+                node_id:
+                  type: string
+      responses:
+        '200':
+          description: Lock released.
+          
+  /lock/deadlock:
+    get:
+      summary: Check for Deadlocks
+      description: Analyzes the Wait-For Graph (WFG) internally to check if cyclic waiting exists.
+      responses:
+        '200':
+          description: Deadlock detection state.
+
+  # --- RAFT CONSENSUS ENDPOINTS ---
+  /raft/status:
+    get:
+      summary: Get Raft Role Status
+      description: See if the node is Leader, Follower, or Candidate.
+      responses:
+        '200':
+          description: Raft status object.
