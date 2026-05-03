@@ -42,19 +42,19 @@ Sistem ini terdiri dari 4 pilar utama yang saling terintegrasi:
 ## ðŸ“‚ Struktur Repositori
 
 ```text
-â”œâ”€â”€ benchmarks/             # Skenario pengujian beban sistem menggunakan Locust
-â”œâ”€â”€ docker/                 # Berkas-berkas Docker (Dockerfile & docker-compose.yml)
-â”œâ”€â”€ docs/                   # Dokumentasi teknis sistem
-â”‚   â”œâ”€â”€ architecture.md     # Rincian diagram dan arsitektur sistem
-â”‚   â””â”€â”€ deployment_guide.md # Panduan instalasi, log, dan scaling sistem
-â”œâ”€â”€ src/                    # Source code utama
-â”‚   â”œâ”€â”€ communication/      # P2P HTTP message passing
-â”‚   â”œâ”€â”€ consensus/          # Mekanisme Raft
-â”‚   â”œâ”€â”€ nodes/              # Implementasi Modul: Orchestrator, Queue, Cache, Lock
-â”‚   â””â”€â”€ utils/              # Pengaturan config & pencatatan metrics
-â”œâ”€â”€ tests/                  # Script automasi untuk Unit dan Integration Tests
-â”œâ”€â”€ main.py                 # Titik masuk utama aplikasi (Entrypoint)
-â””â”€â”€ requirements.txt        # Daftar dependensi Python
+- benchmarks/             # Skenario pengujian beban sistem menggunakan Locust
+- docker/                 # Berkas-berkas Docker (Dockerfile & docker-compose.yml)
+- docs/                   # Dokumentasi teknis sistem
+  - architecture.md     # Rincian diagram dan arsitektur sistem
+  - deployment_guide.md # Panduan instalasi, log, dan scaling sistem
+- src/                    # Source code utama
+  - communication/      # P2P HTTP message passing
+  - consensus/          # Mekanisme Raft
+  - nodes/              # Implementasi Modul: Orchestrator, Queue, Cache, Lock
+  - utils/              # Pengaturan config & pencatatan metrics
+- tests/                  # Script automasi untuk Unit dan Integration Tests
+- main.py                 # Titik masuk utama aplikasi (Entrypoint)
+- requirements.txt        # Daftar dependensi Python
 ```
 
 ---
